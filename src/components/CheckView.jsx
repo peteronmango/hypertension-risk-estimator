@@ -24,33 +24,55 @@ function BmiCalculator({ value, onChange, min, max }) {
   const [unit, setUnit] = useState('imperial') // 'imperial' or 'metric'
   
   // States for imperial
-  const [feet, setFeet] = useState(5)
-  const [inches, setInches] = useState(9)
-  const [lbs, setLbs] = useState(160)
+  const [feet, setFeet] = useState('5')
+  const [inches, setInches] = useState('9')
+  const [lbs, setLbs] = useState('160')
   
   // States for metric
-  const [cm, setCm] = useState(175)
-  const [kg, setKg] = useState(70)
+  const [cm, setCm] = useState('175')
+  const [kg, setKg] = useState('70')
 
   useEffect(() => {
+    const f = parseFloat(feet)
+    const inch = parseFloat(inches)
+    const wLbs = parseFloat(lbs)
+    const hCm = parseFloat(cm)
+    const wKg = parseFloat(kg)
+
     if (unit === 'imperial') {
-      const totalInches = (feet * 12) + (+inches)
-      if (totalInches > 0) {
-        const bmi = (lbs * 703) / (totalInches * totalInches)
-        onChange(Math.round(bmi * 10) / 10)
+      if (!isNaN(f) && !isNaN(inch) && !isNaN(wLbs)) {
+        const totalInches = (f * 12) + inch
+        if (totalInches > 0) {
+          const bmi = (wLbs * 703) / (totalInches * totalInches)
+          onChange(Math.round(bmi * 10) / 10)
+        }
       }
     } else {
-      if (cm > 0) {
-        const bmi = kg / ((cm / 100) * (cm / 100))
+      if (!isNaN(hCm) && !isNaN(wKg) && hCm > 0) {
+        const bmi = wKg / ((hCm / 100) * (hCm / 100))
         onChange(Math.round(bmi * 10) / 10)
       }
     }
   }, [feet, inches, lbs, cm, kg, unit])
 
+  const handleBlur = (field, val, minVal, maxVal) => {
+    if (val === '') return
+    const parsed = parseFloat(val)
+    if (isNaN(parsed)) return
+    const clamped = Math.max(minVal, Math.min(maxVal, parsed))
+    if (field === 'feet') setFeet(String(clamped))
+    else if (field === 'inches') setInches(String(clamped))
+    else if (field === 'lbs') setLbs(String(clamped))
+    else if (field === 'cm') setCm(String(clamped))
+    else if (field === 'kg') setKg(String(clamped))
+  }
+
   const getBmiClass = (bmi) => {
-    if (bmi < 18.5) return { label: 'Underweight', color: '#1F9D55' }
-    if (bmi < 25) return { label: 'Normal', color: '#1F9D55' }
-    if (bmi < 30) return { label: 'Overweight', color: '#DD9B2B' }
+    const b = parseFloat(bmi)
+    if (isNaN(b) || b <= 0) return { label: '—', color: 'var(--ink-faint)' }
+    if (b < 18.5) return { label: 'Underweight', color: '#1F9D55' }
+    if (b < 25) return { label: 'Normal', color: '#1F9D55' }
+    if (b < 30) return { label: 'Overweight', color: '#DD9B2B' }
     return { label: 'Obese', color: '#D24539' }
   }
 
@@ -62,10 +84,15 @@ function BmiCalculator({ value, onChange, min, max }) {
         <input 
           type="number" 
           value={value} 
-          min={min} 
-          max={max} 
           step="0.1"
-          onChange={e => onChange(Math.max(min, Math.min(max, +e.target.value)))} 
+          onChange={e => onChange(e.target.value)} 
+          onBlur={() => {
+            if (value === '') return
+            const parsed = parseFloat(value)
+            if (!isNaN(parsed)) {
+              onChange(Math.max(min, Math.min(max, parsed)))
+            }
+          }}
         />
         <span className="fhint">kg/m²</span>
       </div>
@@ -108,9 +135,8 @@ function BmiCalculator({ value, onChange, min, max }) {
                 <input 
                   type="number" 
                   value={feet} 
-                  min="1" 
-                  max="8" 
-                  onChange={e => setFeet(Math.max(1, +e.target.value))} 
+                  onChange={e => setFeet(e.target.value)} 
+                  onBlur={() => handleBlur('feet', feet, 1, 8)}
                 />
               </div>
               <div className="bmi-input-group">
@@ -118,9 +144,8 @@ function BmiCalculator({ value, onChange, min, max }) {
                 <input 
                   type="number" 
                   value={inches} 
-                  min="0" 
-                  max="11" 
-                  onChange={e => setInches(Math.max(0, Math.min(11, +e.target.value)))} 
+                  onChange={e => setInches(e.target.value)} 
+                  onBlur={() => handleBlur('inches', inches, 0, 11)}
                 />
               </div>
               <div className="bmi-input-group">
@@ -128,9 +153,8 @@ function BmiCalculator({ value, onChange, min, max }) {
                 <input 
                   type="number" 
                   value={lbs} 
-                  min="10" 
-                  max="1000" 
-                  onChange={e => setLbs(Math.max(10, +e.target.value))} 
+                  onChange={e => setLbs(e.target.value)} 
+                  onBlur={() => handleBlur('lbs', lbs, 10, 1000)}
                 />
               </div>
             </div>
@@ -141,9 +165,8 @@ function BmiCalculator({ value, onChange, min, max }) {
                 <input 
                   type="number" 
                   value={cm} 
-                  min="50" 
-                  max="300" 
-                  onChange={e => setCm(Math.max(50, +e.target.value))} 
+                  onChange={e => setCm(e.target.value)} 
+                  onBlur={() => handleBlur('cm', cm, 50, 300)}
                 />
               </div>
               <div className="bmi-input-group">
@@ -151,16 +174,15 @@ function BmiCalculator({ value, onChange, min, max }) {
                 <input 
                   type="number" 
                   value={kg} 
-                  min="5" 
-                  max="500" 
-                  onChange={e => setKg(Math.max(5, +e.target.value))} 
+                  onChange={e => setKg(e.target.value)} 
+                  onBlur={() => handleBlur('kg', kg, 5, 500)}
                 />
               </div>
             </div>
           )}
 
           <div className="bmi-result-row">
-            <span className="bmi-result-val">Calculated BMI: <b>{value}</b></span>
+            <span className="bmi-result-val">Calculated BMI: <b>{value || '—'}</b></span>
             <span className="bmi-badge" style={{ background: bmiClass.color }}>
               {bmiClass.label}
             </span>
@@ -182,7 +204,7 @@ export default function CheckView({ model, answers, setAnswers, result, onRun, t
     }
   }, [result])
 
-  const set = (key, val) => setAnswers(a => ({ ...a, [key]: +val }))
+  const set = (key, val) => setAnswers(a => ({ ...a, [key]: val === '' ? '' : +val }))
 
   const renderField = (key) => {
     const m = model.feature_meta[key]
