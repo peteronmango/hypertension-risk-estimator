@@ -21,8 +21,10 @@ export default function HistoryView({ history, onDelete, onClear }) {
   return (
     <section className="card">
       <div className="h-list">
-        {history.map(it => {
+        {history.map((it, i) => {
           const b = band(it.prob)
+          const prev = history[i + 1]
+          const delta = prev ? Math.round((it.prob - prev.prob) * 100) : null
           return (
             <div className="h-item" key={it.ts}>
               <div className="h-pct" style={{ color: b.color }}>{Math.round(it.prob * 100)}%</div>
@@ -30,6 +32,11 @@ export default function HistoryView({ history, onDelete, onClear }) {
                 <div className="h-when">{fmtDate(it.ts)}</div>
                 <div className="h-band">{it.band}</div>
               </div>
+              {delta !== null && (
+                <div className="h-delta" style={{ color: delta > 0 ? 'var(--high)' : delta < 0 ? 'var(--low)' : 'var(--ink-faint)' }}>
+                  {delta > 0 ? `▲ +${delta}%` : delta < 0 ? `▼ ${delta}%` : '— no change'}
+                </div>
+              )}
               <button className="x" aria-label="Delete" onClick={() => onDelete(it.ts)}>×</button>
             </div>
           )

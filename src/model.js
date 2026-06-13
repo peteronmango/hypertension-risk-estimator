@@ -32,6 +32,6 @@ export function predict(model, raw) {
 
 export function band(p) {
   if (p < 0.35) return { key: "low",  color: "var(--low)",  word: "Lower likelihood" };
-  if (p < 0.60) return { key: "mid",  color: "var(--mid)",  word: "Moderate likelihood" };
+  if (p < 0.50) return { key: "mid",  color: "var(--mid)",  word: "Moderate likelihood" };
   return { key: "high", color: "var(--high)", word: "Higher likelihood" };
 }

@@ -33,6 +33,7 @@ function BmiCalculator({ value, onChange, min, max }) {
   const [kg, setKg] = useState('70')
 
   useEffect(() => {
+    if (!open) return
     const f = parseFloat(feet)
     const inch = parseFloat(inches)
     const wLbs = parseFloat(lbs)
@@ -53,7 +54,7 @@ function BmiCalculator({ value, onChange, min, max }) {
         onChange(Math.round(bmi * 10) / 10)
       }
     }
-  }, [feet, inches, lbs, cm, kg, unit])
+  }, [feet, inches, lbs, cm, kg, unit, open])
 
   const handleBlur = (field, val, minVal, maxVal) => {
     if (val === '') return
@@ -255,15 +256,7 @@ export default function CheckView({ model, answers, setAnswers, result, onRun, t
       )
     }
 
-    // fallback numeric
-    const hint = 'days, 0–30'
-    return (
-      <>
-        <input type="number" value={val} min={m.min} max={m.max} step="1"
-               onChange={e => set(key, e.target.value)} />
-        <span className="fhint">{hint}</span>
-      </>
-    )
+    return null
   }
 
   const handleRun = () => { justRan.current = true; onRun() }

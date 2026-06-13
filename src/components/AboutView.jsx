@@ -16,7 +16,7 @@ export default function AboutView({ model }) {
         <div className="metrics">
           <div className="metric"><div className="n">{m.roc_auc.toFixed(3)}</div><div className="l">ROC-AUC</div></div>
           <div className="metric"><div className="n">{Math.round(m.accuracy * 100)}%</div><div className="l">Accuracy</div></div>
-          <div className="metric"><div className="n">14</div><div className="l">Inputs</div></div>
+          <div className="metric"><div className="n">{model.feature_order.length}</div><div className="l">Inputs</div></div>
         </div>
         <p className="muted">
           An AUC of {m.roc_auc.toFixed(2)} means the model is meaningfully better than chance at telling
